@@ -1,7 +1,7 @@
 {
-  "name": "aurelia",
+  "name": "prithivam",
   "version": "1.0.0",
-  "description": "Aurelia - Luxury couples & wealth management",
+  "description": "Prithivam - Prithivishree & Selvamannan Private Sanctuary",
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
@@ -9,7 +9,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "build:web": "npx expo export --platform web --clear && node scripts/inject-pwa-head.js",
+    "build:web": "npx expo export --platform web --clear && node -e \"if(require('fs').existsSync('./scripts/inject-pwa-head.js')) require('./scripts/inject-pwa-head.js')\"",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [],
