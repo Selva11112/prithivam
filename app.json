@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Prithivam",
+    "slug": "prithivam",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "prithivam",
+    "userInterfaceStyle": "dark",
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./public/icons/icon-192.png"
+    },
+    "newArchEnabled": true,
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#050508"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.aurelia.luxurycouples",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Prithivam uses the camera to capture romantic snaps in Chat.",
+        "NSPhotoLibraryUsageDescription": "Prithivam accesses your photos to share luxury memories in Chat.",
+        "NSFaceIDUsageDescription": "Prithivam uses Face ID to protect your private wealth and chats."
+      }
+    },
+    "android": {
+      "package": "com.aurelia.luxurycouples",
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT"
+      ]
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
