@@ -45,6 +45,9 @@ export default function Root({ children }: PropsWithChildren) {
               }
               input, select, textarea {
                 font-size: 16px;
+                max-width: 100%;
+                box-sizing: border-box;
+                min-width: 0;
               }
             `,
           }}

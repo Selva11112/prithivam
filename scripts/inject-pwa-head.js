@@ -34,6 +34,9 @@ const pwaHead = `
       }
       input, select, textarea {
         font-size: 16px !important;
+        max-width: 100%;
+        box-sizing: border-box;
+        min-width: 0;
       }
     </style>`;
 

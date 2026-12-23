@@ -476,14 +476,23 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     dataRepository.saveState(get());
 
     if (isSupabaseConfigured()) {
-      supabaseRepository.insertPlan(normalizedInput).then((remotePlan) => {
-        if (remotePlan) {
-          set((state) => ({
-            plans: state.plans.map((p) => (p.id === tempId ? remotePlan : p)),
-          }));
-          dataRepository.saveState(get());
-        }
-      });
+      const remoteRes = await supabaseRepository.insertPlan(normalizedInput);
+      if (remoteRes.error) {
+        // Roll back optimistic item so UI never pretends a failed DB write succeeded
+        set((state) => ({
+          plans: state.plans.filter((p) => p.id !== tempId),
+        }));
+        dataRepository.saveState(get());
+        return { error: remoteRes.error };
+      }
+      if (remoteRes.data) {
+        set((state) => ({
+          plans: state.plans
+            .map((p) => (p.id === tempId ? remoteRes.data! : p))
+            .sort((a, b) => a.date.localeCompare(b.date)),
+        }));
+        dataRepository.saveState(get());
+      }
     }
     return { error: null };
   },

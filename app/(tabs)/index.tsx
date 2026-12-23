@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
           : 0,
   },
   scrollContainer: {
-    paddingBottom: 110,
+    paddingBottom: 96,
   },
   quickDockWrapper: {
     flexDirection: 'row',

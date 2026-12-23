@@ -55,6 +55,35 @@ class SupabaseRepository {
     }
   }
 
+  private async ensureProfileExists(): Promise<string | null> {
+    const user = await this.getCurrentUser();
+    if (!user) return null;
+    const email = user.email || this.currentUserEmail || '';
+    const role = getPartnerRoleForEmail(email);
+    try {
+      const { data: existing } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('id', user.id)
+        .maybeSingle();
+      if (!existing) {
+        await supabase.from('profiles').upsert(
+          {
+            id: user.id,
+            email,
+            display_name: role === 'Girlfriend' ? 'Prithu' : 'Selva',
+            role,
+            mood: 'Coffee break',
+            is_online: true,
+            last_seen: new Date().toISOString(),
+          },
+          { onConflict: 'id' }
+        );
+      }
+    } catch {}
+    return user.id;
+  }
+
   // Fetch profiles and compute presence
   async fetchPresence(): Promise<UserPresence | null> {
     if (!isSupabaseConfigured()) return null;
@@ -300,14 +329,20 @@ class SupabaseRepository {
     }
   }
 
-  async insertPlan(plan: Omit<PlanItem, 'id'>): Promise<PlanItem | null> {
-    if (!isSupabaseConfigured()) return null;
+  async insertPlan(
+    plan: Omit<PlanItem, 'id'>
+  ): Promise<{ data: PlanItem | null; error: string | null }> {
+    if (!isSupabaseConfigured()) return { data: null, error: null };
     try {
-      await this.getCurrentUser();
+      const userId = await this.ensureProfileExists();
+      if (!userId) {
+        return { data: null, error: 'Not signed in to Supabase. Please sign in again.' };
+      }
+
       const { data, error } = await supabase
         .from('calendar_plans')
         .insert({
-          created_by: this.currentUserId,
+          created_by: userId,
           title: plan.title,
           plan_date: plan.date,
           plan_time: plan.time,
@@ -319,21 +354,31 @@ class SupabaseRepository {
         .select()
         .single();
 
-      if (error || !data) return null;
+      if (error) {
+        this.recordError('insertPlan', error);
+        return { data: null, error: error.message };
+      }
+      if (!data) {
+        return { data: null, error: 'Supabase did not return the saved plan.' };
+      }
 
       return {
-        id: data.id,
-        title: data.title,
-        date: data.plan_date,
-        time: data.plan_time,
-        category: data.category,
-        forPerson: data.for_person || 'Both',
-        location: data.location || undefined,
-        note: data.note || undefined,
+        data: {
+          id: data.id,
+          title: data.title,
+          date: data.plan_date,
+          time: data.plan_time || '07:00 PM',
+          category: data.category || 'Date Night',
+          forPerson: data.for_person || 'Both',
+          location: data.location || undefined,
+          note: data.note || undefined,
+        },
+        error: null,
       };
-    } catch (err) {
-      console.warn('Error in insertPlan:', err);
-      return null;
+    } catch (err: any) {
+      const msg = err?.message || 'Failed to save plan to Supabase.';
+      this.recordError('insertPlan', { message: msg });
+      return { data: null, error: msg };
     }
   }
 
@@ -438,11 +483,12 @@ class SupabaseRepository {
   async insertExpense(expense: Omit<ExpenseItem, 'id'>): Promise<ExpenseItem | null> {
     if (!isSupabaseConfigured()) return null;
     try {
-      await this.getCurrentUser();
+      const userId = await this.ensureProfileExists();
+      if (!userId) return null;
       const { data, error } = await supabase
         .from('expenses')
         .insert({
-          created_by: this.currentUserId,
+          created_by: userId,
           app_id: expense.appKey,
           category: expense.category,
           title: expense.title,
@@ -454,7 +500,10 @@ class SupabaseRepository {
         .select()
         .single();
 
-      if (error || !data) return null;
+      if (error || !data) {
+        this.recordError('insertExpense', error);
+        return null;
+      }
 
       return {
         id: data.id,

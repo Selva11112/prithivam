@@ -589,7 +589,7 @@ const styles = StyleSheet.create({
           : 0,
   },
   scroll: {
-    paddingBottom: 110, // above floating tab dock
+    paddingBottom: 96, // above floating tab dock
   },
   header: {
     flexDirection: 'row',

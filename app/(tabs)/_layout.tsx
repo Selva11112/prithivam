@@ -30,14 +30,16 @@ export default function TabsLayout() {
           position: 'absolute',
           bottom:
             Platform.OS === 'web'
-              ? ('calc(16px + env(safe-area-inset-bottom, 0px))' as any)
+              ? ('max(10px, env(safe-area-inset-bottom, 10px))' as any)
               : Platform.OS === 'ios'
-                ? 24
-                : 16,
+                ? 18
+                : 12,
           left: 16,
           right: 16,
-          height: 68,
-          borderRadius: 34,
+          height: 62,
+          paddingTop: 0,
+          paddingBottom: 0,
+          borderRadius: 31,
           backgroundColor: 'transparent',
           borderTopWidth: 0,
           elevation: 20,
@@ -49,10 +51,17 @@ export default function TabsLayout() {
           marginHorizontal: Platform.OS === 'web' ? 'auto' : undefined,
         },
         tabBarBackground: () => (
-          <View style={styles.tabBarBackgroundContainer}>
+          <View
+            style={[
+              styles.tabBarBackgroundContainer,
+              Platform.OS === 'web'
+                ? ({ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' } as any)
+                : null,
+            ]}
+          >
             {Platform.OS !== 'web' ? (
               <BlurView
-                intensity={themeMode === 'dark' ? 45 : 60}
+                intensity={themeMode === 'dark' ? 55 : 65}
                 tint={themeMode === 'dark' ? 'dark' : 'light'}
                 style={StyleSheet.absoluteFill}
               />
@@ -60,8 +69,8 @@ export default function TabsLayout() {
             <LinearGradient
               colors={
                 themeMode === 'dark'
-                  ? ['rgba(25, 25, 36, 0.95)', 'rgba(12, 12, 18, 0.98)']
-                  : ['rgba(255, 255, 255, 0.95)', 'rgba(244, 238, 229, 0.98)']
+                  ? ['rgba(20, 20, 30, 0.96)', 'rgba(10, 10, 16, 0.98)']
+                  : ['rgba(255, 255, 255, 0.96)', 'rgba(244, 238, 229, 0.98)']
               }
               style={StyleSheet.absoluteFill}
             />
@@ -147,12 +156,12 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   tabBarBackgroundContainer: {
     ...StyleSheet.absoluteFill,
-    borderRadius: 34,
+    borderRadius: 31,
     overflow: 'hidden',
   },
   tabBarBorder: {
     ...StyleSheet.absoluteFill,
-    borderRadius: 34,
+    borderRadius: 31,
     borderWidth: 1.2,
   },
 });

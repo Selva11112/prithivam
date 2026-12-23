@@ -109,7 +109,7 @@ export const EditCalendarMealModal: React.FC<EditCalendarMealModalProps> = ({
                 />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={[styles.fieldLbl, { color: theme.textMuted }]}>LABEL</Text>
+                <Text style={[styles.fieldLbl, { color: theme.textMuted }]}>MEAL TYPE</Text>
                 <TextInput
                   value={label}
                   onChangeText={setLabel}
@@ -121,7 +121,7 @@ export const EditCalendarMealModal: React.FC<EditCalendarMealModalProps> = ({
             </View>
 
             <Text style={[styles.fieldLbl, { color: theme.textMuted }]}>
-              FOOD & QUANTITIES
+              MEAL DETAILS
             </Text>
             <TextInput
               value={itemsText}
@@ -270,17 +270,18 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingTop: 18,
     paddingHorizontal: 16,
-    paddingBottom: Platform.OS === 'ios' ? 32 : 20,
+    paddingBottom: Platform.OS === 'web' ? ('max(18px, env(safe-area-inset-bottom, 18px))' as any) : 20,
   },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   kicker: { fontSize: 10, fontFamily: 'Inter_600SemiBold', letterSpacing: 1.2 },
   title: { fontSize: 20, fontFamily: 'CormorantGaramond_600SemiBold' },
   closeBtn: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   closeTxt: { color: '#9A98A6', fontSize: 14 },
-  scrollBody: { paddingBottom: 16 },
-  twoCol: { flexDirection: 'row', gap: 10 },
+  scrollBody: { paddingBottom: 4 },
+  twoCol: { flexDirection: 'row', gap: 10, width: '100%' },
   fieldLbl: { fontSize: 10, fontFamily: 'Inter_600SemiBold', letterSpacing: 1, marginTop: 10, marginBottom: 6 },
   input: {
+    width: '100%',
     minWidth: 0,
     height: 44,
     borderRadius: 12,

@@ -62,6 +62,7 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
   const [location, setLocation] = useState('');
   const [note, setNote] = useState('');
   const [validationError, setValidationError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (!visible) return;
@@ -105,17 +106,22 @@ export const AddPlanModal: React.FC<AddPlanModalProps> = ({
       note: note.trim() || undefined,
     };
 
-    const res = editingPlan
-      ? await updateCalendarPlan(editingPlan.id, payload)
-      : await addCalendarPlan(payload);
+    setIsSaving(true);
+    try {
+      const res = editingPlan
+        ? await updateCalendarPlan(editingPlan.id, payload)
+        : await addCalendarPlan(payload);
 
-    if (res?.error) {
-      setValidationError(res.error);
-      return;
+      if (res?.error) {
+        setValidationError(res.error);
+        return;
+      }
+
+      safeNotification();
+      onClose();
+    } finally {
+      setIsSaving(false);
     }
-
-    safeNotification();
-    onClose();
   };
 
   return (
@@ -488,8 +494,11 @@ const styles = StyleSheet.create({
   },
   col: {
     flex: 1,
+    minWidth: 0,
   },
   textInput: {
+    width: '100%',
+    minWidth: 0,
     height: 48,
     borderRadius: 14,
     borderWidth: 1,
